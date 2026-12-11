@@ -50,7 +50,7 @@ The scripts read two optional settings from the environment. `CANVAS_URL` is you
 
 ## 3. Find your course ID
 
-Every script takes the course's Canvas ID, a number such as `181364`. It is the number after `/courses/` in the course's web address, and `list_courses.py` lists all of them:
+Every script takes the course's Canvas ID, a number such as `123456`. It is the number after `/courses/` in the course's web address, and `list_courses.py` lists all of them:
 
 ```bash
 python list_courses.py
@@ -58,8 +58,8 @@ python list_courses.py
 
 ```
       ID  Term                   Students  Name
-  192004  Spring 2027                  46  Spring_2027.FIN.5506.01 - Financial Technology...
-  181364  Fall 2026                   121  Fall_2026.FIN.5380.01 - Stochastic Foundations...
+  123457  Spring 2027                  40  Spring_2027.FIN.1234.01 - Example Course B
+  123456  Fall 2026                   120  Fall_2026.FIN.1234.01 - Example Course A
 ```
 
 If this prints your courses, the token works.
@@ -67,7 +67,7 @@ If this prints your courses, the token works.
 ## 4. Check a course's settings
 
 ```bash
-python check_settings.py 181364
+python check_settings.py 123456
 ```
 
 This prints every assignment with its points, due date, submission type, whether it is published, and whether its grades post automatically or wait until you post them. Then it prints the late policy and a few course settings. It changes nothing. A quick read before the term starts catches an assignment without a due date, a quiz that would release grades the moment they are entered, or points that do not match the syllabus.
@@ -75,15 +75,15 @@ This prints every assignment with its points, due date, submission type, whether
 ## 5. Export grades from past courses
 
 ```bash
-python export_grades.py 160813 grades-fall25.csv           # one row per student
-python export_grades.py 160813 grades-fall25.csv --long    # one row per student and assignment
+python export_grades.py 98765 grades-past-course.csv           # one row per student
+python export_grades.py 98765 grades-past-course.csv --long    # one row per student and assignment
 ```
 
 Concluded courses work too. The long format is the convenient one for analysis in pandas or R, for example:
 
 ```python
 import pandas as pd
-g = pd.read_csv("grades-fall25.csv")
+g = pd.read_csv("grades-past-course.csv")
 g["pct"] = g.score / g.points_possible
 print(g.groupby("assignment").pct.describe())
 ```
@@ -93,8 +93,8 @@ The CSV holds student grades, which are protected records (FERPA in the US). Kee
 ## 6. Upload course files
 
 ```bash
-python upload_files.py 181364 "Lecture notes" notes/*.pdf           # dry run: lists what would change
-python upload_files.py 181364 "Lecture notes" notes/*.pdf --send
+python upload_files.py 123456 "Lecture notes" notes/*.pdf           # dry run: lists what would change
+python upload_files.py 123456 "Lecture notes" notes/*.pdf --send
 ```
 
 A file with the same name in that folder is replaced, so after you update your notes you rerun the same command. Links to the files from pages and modules keep working. New files take the visibility of the folder, so check in Canvas that the folder is published or hidden, as you intend.
@@ -106,13 +106,13 @@ Put the scores in a CSV with the columns `id`, `name`, `score`, `comment` and `f
 First set the assignment to post grades manually (in the gradebook, the assignment's menu, Grade Posting Policy). Students then see nothing until you post the grades. Then make a dry run:
 
 ```bash
-python upload_scores.py 181364 "Problem Set 5" scores.csv
+python upload_scores.py 123456 "Problem Set 5" scores.csv
 ```
 
 It changes nothing. It checks every row against the roster, every score against the assignment's points, and every file on disk. It also stops if the assignment posts grades automatically. When it reports no errors, send:
 
 ```bash
-python upload_scores.py 181364 "Problem Set 5" scores.csv --send
+python upload_scores.py 123456 "Problem Set 5" scores.csv --send
 ```
 
 The scores go up in one call, then the comments and files one student at a time. Comments and files that are already there are skipped, so running it twice creates no duplicates. At the end the script reads every submission back and compares it with the CSV; `--verify` repeats that check on its own. Canvas applies the course's late policy to the uploaded scores itself. Review the grades in SpeedGrader, then post them.
@@ -122,9 +122,9 @@ The scores go up in one call, then the comments and files one student at a time.
 ## 8. Print personalized exams and seat cards
 
 ```bash
-python exam_copies.py 181364 final.pdf all-copies.pdf --copies copies/ \
-       --qr "Problem (\d+)" --title "FIN 5380 Final"
-python seat_cards.py 181364 seat-cards.pdf
+python exam_copies.py 123456 final.pdf all-copies.pdf --copies copies/ \
+       --qr "Problem (\d+)" --title "FIN 1234 Final"
+python seat_cards.py 123456 seat-cards.pdf
 ```
 
 `exam_copies.py` reads the active students from Canvas, sorted by section and name. It writes each student's name to the right of "Name:" on the first page (`--label` changes the text it looks for). The result is one PDF with every copy in order, ready to print in one job; `--copies` also saves one file per student. With `--qr`, each line matching the pattern (here every problem heading) gets a small QR code with the exam title, the student's name and the line. That identifies loose pages after the exam is unstapled for scanning or grading.
@@ -135,7 +135,7 @@ Give the exam PDF an even number of pages, so that two-sided printing starts eac
 
 ## How the API works
 
-The Canvas REST API is documented at <https://canvas.instructure.com/doc/api/>. Every call is a web request to an address such as `/api/v1/courses/181364/assignments`, with the token in a header, and returns JSON. Three things in these scripts are worth knowing before you write your own.
+The Canvas REST API is documented at <https://canvas.instructure.com/doc/api/>. Every call is a web request to an address such as `/api/v1/courses/123456/assignments`, with the token in a header, and returns JSON. Three things in these scripts are worth knowing before you write your own.
 
 Lists come in pages. Canvas returns at most 100 items per request and puts the address of the next page in the response's `Link` header. `get_all` in `canvas.py` follows those links, so a roster of 300 students comes back whole.
 
@@ -149,7 +149,7 @@ A minimal script looks like this:
 from canvas import get_all, session
 
 s = session()
-for a in get_all(s, "/courses/181364/assignments"):
+for a in get_all(s, "/courses/123456/assignments"):
     print(a["name"], a["points_possible"], a["due_at"])
 ```
 

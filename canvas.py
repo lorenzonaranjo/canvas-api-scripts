@@ -49,7 +49,7 @@ def find_assignment(s, course, name):
 
 
 def section_label(name):
-    """'3' for a section named like 'Fall_2026.FIN.5380.03', otherwise the whole name."""
+    """'3' for a section named like 'Fall_2026.FIN.1234.03', otherwise the whole name."""
     m = re.search(r"\.0*(\d+)(?:\s|$)", name)
     return m.group(1) if m else name
 

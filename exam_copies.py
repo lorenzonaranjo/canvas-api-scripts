@@ -2,7 +2,7 @@
 
 Usage:
   python exam_copies.py COURSE_ID exam.pdf all-copies.pdf [--copies DIR] [--names names.csv]
-                        [--label "Name:"] [--qr "Problem (\\d+)"] [--title "FIN 101 Final"]
+                        [--label "Name:"] [--qr "Problem (\\d+)"] [--title "FIN 1234 Final"]
 
 The roster is every active student in the course, sorted by section and then by name. Each copy
 gets the student's name (and section, if the course has more than one) written to the right of
